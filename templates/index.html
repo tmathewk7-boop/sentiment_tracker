@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Financial Sentiment Watchlist</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 40px; background: #0f172a; color: #e2e8f0; }
+        h1 { color: #38bdf8; }
+        .card { background: #1e293b; border-radius: 8px; padding: 20px; margin-bottom: 20px; border: 1px solid #334155; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; }
+        th { background: #0f172a; color: #94a3b8; }
+        .positive { color: #4ade80; font-weight: bold; }
+        .negative { color: #f87171; font-weight: bold; }
+        .posts { font-size: 0.85em; color: #94a3b8; }
+        a { color: #38bdf8; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        button { background: #38bdf8; color: #0f172a; border: none; padding: 8px 16px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Financial News & Social Watchlist</h1>
+    <div class="card">
+        <form action="/trigger-ingest" method="post" style="display:inline;">
+            <button type="submit">Run Ingestion Now</button>
+        </form>
+        <span style="margin-left: 15px; color: #94a3b8;">Refreshed on a 2-hour scheduler loop</span>
+    </div>
+
+    <div class="card">
+        <h2>Top Ranked Tickers (Last 24 Hours)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Ticker</th>
+                    <th>Mentions</th>
+                    <th>Weighted Sentiment</th>
+                    <th>Composite Score</th>
+                    <th>Sample Sources</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in rankings %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><strong>${{ item.ticker }}</strong></td>
+                    <td>{{ item.mention_count }}</td>
+                    <td class="{{ 'positive' if item.avg_sentiment > 0 else 'negative' }}">
+                        {{ item.avg_sentiment }}
+                    </td>
+                    <td>{{ item.composite_score }}</td>
+                    <td class="posts">
+                        {% for post in item.top_posts %}
+                            <div>• <a href="{{ post.url }}" target="_blank">[{{ post.source }}] {{ post.title[:80] }}...</a> ({{ post.sentiment }})</div>
+                        {% endfor %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
